@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <title>RSSI Excel Viewer (Auto + Manual + Debug)</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="icon" href="data:,"><!-- favicon 404を黙らせる -->
+
+  <!-- MapLibre GL -->
+  <link href="https://cdn.jsdelivr.net/npm/maplibre-gl@3.6.1/dist/maplibre-gl.css" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@3.6.1/dist/maplibre-gl.js"></script>
+
+  <!-- deck.gl（MapboxOverlay 含む）-->
+  <script src="https://cdn.jsdelivr.net/npm/deck.gl@8.9.36/dist.min.js"></script>
+
+  <!-- SheetJS（ローカル優先 / CDN不要） -->
+  <!-- 置いた vendor/xlsx.full.min.js を使います -->
+  <script src="./vendor/xlsx.full.min.js"></script>
+
+  <style>
+    html, body { height:100%; margin:0; }
+    #map { position:absolute; inset:0; }
+    #panel {
+      position:absolute; z-index:1000; top:10px; left:10px;
+      background:#fff; padding:10px 12px; border-radius:10px;
+      box-shadow:0 4px 16px rgba(0,0,0,.15);
+      font:14px/1.35 system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans JP", Arial, sans-serif;
+      max-width: 560px;
+    }
+    #panel .row { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+    #status { font-size:12px; color:#334155; margin-top:6px; white-space:pre-wrap; }
+    #legend {
+      position:absolute; z-index:1000; bottom:14px; left:10px;
+      background:#fff; padding:8px 10px; border-radius:8px; box-shadow:0 2px 10px rgba(0,0,0,.12);
+      max-width: 360px; font-size:12px;
+    }
+    #legend .row { display:flex; align-items:center; gap:8px; margin:2px 0; }
+    #legend .chip { width:12px; height:12px; border-radius:2px; }
+    button { cursor:pointer; }
+    input[type="number"] { width:84px; }
+    code { background:#f1f5f9; padding:1px 4px; border-radius:4px; }
+  </style>
+</head>
+<body>
+  <div id="map"></div>
+
+  <div id="panel">
+    <div style="font-weight:600; margin-bottom:4px;">RSSI可視化（自動＋手動＋デバッグ）</div>
+    <div class="row" style="font-size:12px; color:#475569;">
+      ページ表示時に <code>./データ/</code> 配下のExcelを自動読み込み（ALLシート優先）。失敗/未配置なら下の手動読み込みを使えます。
+    </div>
+
+    <div class="row" style="margin-top:6px;">
+      <input type="file" id="excel-files" multiple accept=".xlsx,.xls" />
+      <button id="btn-load">マップに描画</button>
+      <button id="btn-demo" title="地図＆deck.glの動作チェック用">デモ点を追加</button>
+      <button id="btn-probe" title="赤丸の動作確認">赤丸テスト</button>
+      <button id="btn-fit" title="RSSI範囲にフィット">Fit</button>
+    </div>
+
+    <div class="row">
+      <label><input type="checkbox" id="chk-clear" checked /> 読み込み前に既存RSSIをクリア</label>
+      <label>高さスケール: <input type="number" id="scale" value="60" min="5" max="300" step="5" /> m</label>
+    </div>
+
+    <div id="status">初期化中…</div>
+  </div>
+
+  <div id="legend"><b>Beacon Legend</b><div id="legend-body"></div></div>
+
+  <!-- 自作JS（ESM） -->
+  <script type="module" src="./js/rssi_excel_view.js"></script>
+</body>
+</html>
